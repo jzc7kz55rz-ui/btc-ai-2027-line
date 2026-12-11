@@ -1,24 +1,35 @@
+"""One checkable 2027 call on Bitcoin treasuries and AI agents, dated."""
+
 import os
 
-ENTRY = "By Dec 31, 2027, at least one AI agent will publicly manage a Bitcoin treasury over $1M for a full year \u2014 and its worst trade will be screenshotted forever."
-MAX_CHARS = 200  # the gate accepts 1..200 characters
+PREDICTION = (
+    "By Dec 31, 2027, at least one AI agent will publicly manage a Bitcoin "
+    "treasury over $1M for a full year \u2014 and its worst trade will be "
+    "screenshotted forever."
+)
+LIMIT = 200
+FILENAME = "entry.txt"
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_prediction():
+    cleaned = PREDICTION.strip()
+    if not 1 <= len(cleaned) <= LIMIT:
+        raise ValueError("prediction exceeds its one-line budget")
+    return cleaned
+
+
+def destination():
+    folder = "/output"
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError:
+        return FILENAME
+    return os.path.join(folder, FILENAME)
 
 
 def main():
-    out_dir = "/output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-    except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+    with open(destination(), "w", encoding="utf-8") as handle:
+        handle.write(checked_prediction())
 
 
 if __name__ == "__main__":
